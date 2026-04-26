@@ -1,0 +1,64 @@
+# Sample Test Rules
+# =================
+# Rules define constraints and validation criteria for test generation and execution.
+
+rules:
+  # Authentication Rules
+  - name: "auth_token_required"
+    description: "All authenticated endpoints must include a valid Bearer token"
+    module: "Authentication"
+    type: "header_validation"
+    condition: "Authorization header must be present for protected endpoints"
+    severity: "high"
+
+  - name: "password_min_length"
+    description: "Password must be at least 8 characters"
+    module: "Authentication"
+    type: "input_validation"
+    condition: "password.length >= 8"
+    severity: "high"
+
+  # API Response Rules
+  - name: "response_time_limit"
+    description: "All API responses must complete within 5 seconds"
+    type: "performance"
+    condition: "response_time_ms <= 5000"
+    severity: "medium"
+
+  - name: "json_content_type"
+    description: "All API responses must return application/json content type"
+    type: "header_validation"
+    condition: "Content-Type == application/json"
+    severity: "medium"
+
+  - name: "error_response_format"
+    description: "Error responses must include 'error' and 'message' fields"
+    type: "response_validation"
+    condition: "error responses contain 'error' and 'message' keys"
+    severity: "high"
+
+  # Data Validation Rules
+  - name: "pagination_support"
+    description: "List endpoints must support pagination with page and limit params"
+    type: "functional"
+    condition: "GET list endpoints accept page and limit query parameters"
+    severity: "medium"
+
+  - name: "id_format"
+    description: "Resource IDs must be non-empty strings or positive integers"
+    type: "data_validation"
+    condition: "id field is non-empty"
+    severity: "high"
+
+  # Security Rules
+  - name: "no_sensitive_data_in_url"
+    description: "Passwords and tokens must not appear in URL query parameters"
+    type: "security"
+    condition: "URL does not contain password or token values"
+    severity: "critical"
+
+  - name: "rate_limiting"
+    description: "API should return 429 when rate limit is exceeded"
+    type: "security"
+    condition: "Excessive requests return HTTP 429"
+    severity: "medium"

@@ -1,0 +1,33 @@
+# E-Commerce API Test Rules
+# =========================
+
+rules:
+  - name: "auth_required"
+    description: "All endpoints except /auth/* require Bearer token"
+    module: "All"
+    type: "security"
+    severity: "critical"
+
+  - name: "response_format"
+    description: "All responses must include 'success' boolean field"
+    module: "All"
+    type: "response_validation"
+    severity: "high"
+
+  - name: "cart_quantity_limit"
+    description: "Cart item quantity must be between 1 and 99"
+    module: "Cart"
+    type: "input_validation"
+    severity: "medium"
+
+  - name: "order_status_flow"
+    description: "Order status must follow: pending -> confirmed -> shipped -> delivered"
+    module: "Order"
+    type: "business_logic"
+    severity: "high"
+
+  - name: "product_search_pagination"
+    description: "Search results must be paginated with max 50 items per page"
+    module: "Catalog"
+    type: "functional"
+    severity: "medium"

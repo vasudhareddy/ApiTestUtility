@@ -1,0 +1,33 @@
+# Authentication API Rules
+# ========================
+
+rules:
+  - name: "password_complexity"
+    description: "Passwords must be at least 8 characters with uppercase, lowercase, and numbers"
+    module: "Authentication"
+    type: "input_validation"
+    severity: "critical"
+
+  - name: "token_expiry"
+    description: "Auth tokens must expire within 1 hour"
+    module: "Authentication"
+    type: "security"
+    severity: "high"
+
+  - name: "refresh_token_rotation"
+    description: "Refresh tokens must be rotated on each use"
+    module: "Authentication"
+    type: "security"
+    severity: "high"
+
+  - name: "brute_force_protection"
+    description: "Account should be locked after 5 failed login attempts"
+    module: "Authentication"
+    type: "security"
+    severity: "critical"
+
+  - name: "secure_password_storage"
+    description: "Passwords must never be returned in API responses"
+    module: "Authentication"
+    type: "security"
+    severity: "critical"

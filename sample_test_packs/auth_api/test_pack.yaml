@@ -1,0 +1,120 @@
+# Authentication API Test Pack
+# ============================
+# Focused test pack for authentication and authorization flows.
+
+name: "Authentication API Test Suite"
+description: "Comprehensive tests for authentication, registration, and token management"
+base_url: "https://api.example.com/v1"
+environment: "QA"
+
+global_headers:
+  Content-Type: "application/json"
+  Accept: "application/json"
+
+variables:
+  valid_email: "testuser@example.com"
+  valid_password: "TestPass123!"
+  new_user_email: "newuser@example.com"
+
+test_cases:
+  - test_case_id: "AUTH_001"
+    test_case_name: "Successful user registration"
+    module: "Authentication"
+    description: "Register a new user with valid details"
+    priority: "high"
+    tags: ["auth", "registration", "positive"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/register"
+        body:
+          email: "{{new_user_email}}"
+          password: "{{valid_password}}"
+          name: "Test User"
+        expected_status: 201
+        expected_response:
+          success: true
+        extract_variables:
+          new_user_id: "user.id"
+
+  - test_case_id: "AUTH_002"
+    test_case_name: "Duplicate registration attempt"
+    module: "Authentication"
+    description: "Attempt to register with an existing email should fail"
+    priority: "high"
+    tags: ["auth", "registration", "negative"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/register"
+        body:
+          email: "{{valid_email}}"
+          password: "{{valid_password}}"
+          name: "Duplicate User"
+        expected_status: 409
+        validation_rules:
+          - "response.error != null"
+
+  - test_case_id: "AUTH_003"
+    test_case_name: "Login with valid credentials"
+    module: "Authentication"
+    description: "Login and receive auth token"
+    priority: "high"
+    tags: ["auth", "login", "positive"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/login"
+        body:
+          email: "{{valid_email}}"
+          password: "{{valid_password}}"
+        expected_status: 200
+        extract_variables:
+          auth_token: "token"
+          refresh_token: "refresh_token"
+        validation_rules:
+          - "response.token != null"
+
+  - test_case_id: "AUTH_004"
+    test_case_name: "Access protected endpoint without token"
+    module: "Authorization"
+    description: "Verify unauthorized access returns 401"
+    priority: "high"
+    tags: ["auth", "security", "negative"]
+    steps:
+      - order: 1
+        action: "GET"
+        url: "/users/me"
+        expected_status: 401
+
+  - test_case_id: "AUTH_005"
+    test_case_name: "Token refresh"
+    module: "Authentication"
+    description: "Refresh an expired token"
+    priority: "medium"
+    tags: ["auth", "token", "positive"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/refresh"
+        body:
+          refresh_token: "{{refresh_token}}"
+        expected_status: 200
+        validation_rules:
+          - "response.token != null"
+
+  - test_case_id: "AUTH_006"
+    test_case_name: "Password reset request"
+    module: "Authentication"
+    description: "Request a password reset email"
+    priority: "medium"
+    tags: ["auth", "password", "positive"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/forgot-password"
+        body:
+          email: "{{valid_email}}"
+        expected_status: 200
+        expected_response:
+          success: true

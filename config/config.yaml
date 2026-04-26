@@ -1,0 +1,39 @@
+# API Test Utility Configuration
+# ================================
+
+# GenAI Configuration
+genai:
+  # OpenAI API key (or set OPENAI_API_KEY environment variable)
+  api_key: ""
+  # Model to use for test generation
+  model: "gpt-4"
+  # Temperature for generation (lower = more deterministic)
+  temperature: 0.3
+  # Custom base URL for OpenAI-compatible APIs (optional)
+  # base_url: "https://api.openai.com/v1"
+
+# Test Execution Settings
+execution:
+  # Request timeout in seconds
+  timeout: 30
+  # Retry failed requests
+  retry_count: 0
+  # Delay between retries (seconds)
+  retry_delay: 1
+
+# Report Settings
+reporting:
+  # Output directory for reports
+  output_dir: "reports"
+  # Report formats to generate: html, excel
+  formats:
+    - html
+    - excel
+  # Include detailed step results in report
+  include_step_details: true
+
+# Logging
+logging:
+  level: "INFO"
+  # Log file path (optional)
+  # file: "api_test_agent.log"

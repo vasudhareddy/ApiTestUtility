@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Execution Report - {{ summary.project_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; padding: 20px; }
+
+        .report-container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
+
+        .report-header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white; padding: 24px 30px;
+        }
+        .report-header h1 { font-size: 24px; margin-bottom: 8px; }
+        .report-header .meta { font-size: 14px; opacity: 0.9; }
+        .report-header .meta span { margin-right: 20px; }
+
+        .summary-section { padding: 20px 30px; }
+        .summary-title { font-size: 18px; font-weight: 600; color: #1a237e; margin-bottom: 15px; border-bottom: 2px solid #e8eaf6; padding-bottom: 8px; }
+
+        .summary-bars { display: flex; gap: 0; height: 40px; border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+        .bar-passed { background: #4caf50; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+        .bar-failed { background: #f44336; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+        .bar-skipped { background: #ff9800; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: #f8f9fa; border-radius: 6px; padding: 15px; border-left: 4px solid #1a237e; }
+        .stat-card .label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .value { font-size: 18px; font-weight: 600; color: #1a237e; margin-top: 4px; }
+
+        .results-section { padding: 0 30px 30px; }
+
+        .section-header {
+            background: #e8eaf6; padding: 12px 16px; margin: 20px 0 0;
+            border-radius: 6px 6px 0 0; font-weight: 600; font-size: 15px; color: #1a237e;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-header .badge { background: #1a237e; color: white; padding: 2px 10px; border-radius: 12px; font-size: 12px; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+        th { background: #f0f2f5; padding: 10px 12px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #555; border-bottom: 2px solid #ddd; }
+        td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+        tr:hover { background: #f8f9fa; }
+
+        .status { padding: 4px 12px; border-radius: 4px; font-weight: 600; font-size: 12px; display: inline-block; min-width: 70px; text-align: center; }
+        .status-pass { background: #c8e6c9; color: #2e7d32; }
+        .status-fail { background: #ffcdd2; color: #c62828; }
+        .status-skipped { background: #fff3e0; color: #e65100; }
+        .status-error { background: #ffcdd2; color: #c62828; }
+
+        .footer { text-align: center; padding: 15px; color: #999; font-size: 12px; background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="report-container">
+        <div class="report-header">
+            <h1>Test Execution Report</h1>
+            <div class="meta">
+                <span>Project: {{ summary.project_name }}</span>
+                <span>Execution Date: {{ summary.execution_date.strftime('%d %b %Y, %H:%M') }}</span>
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <div class="summary-title">Execution Summary</div>
+
+            {% set total = summary.total_test_cases if summary.total_test_cases > 0 else 1 %}
+            <div class="summary-bars">
+                {% if summary.passed > 0 %}
+                <div class="bar-passed" style="width: {{ (summary.passed / total * 100)|round(1) }}%">
+                    Passed: {{ summary.passed }}
+                </div>
+                {% endif %}
+                {% if summary.failed > 0 %}
+                <div class="bar-failed" style="width: {{ (summary.failed / total * 100)|round(1) }}%">
+                    Failed: {{ summary.failed }}
+                </div>
+                {% endif %}
+                {% if summary.skipped > 0 %}
+                <div class="bar-skipped" style="width: {{ (summary.skipped / total * 100)|round(1) }}%">
+                    Skipped: {{ summary.skipped }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="summary-title">Execution Details</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Total Test Cases</div>
+                    <div class="value">{{ summary.total_test_cases }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Execution Time</div>
+                    <div class="value">{{ summary.total_execution_time }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Environment</div>
+                    <div class="value">{{ summary.environment }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Browser</div>
+                    <div class="value">{{ summary.browser }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Executed By</div>
+                    <div class="value">{{ summary.executed_by }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            {% if passed_results %}
+            <div class="section-header">
+                Passed <span class="badge">{{ passed_results|length }}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Case ID</th>
+                        <th>Test Case Name</th>
+                        <th>Module</th>
+                        <th>Status</th>
+                        <th>Execution Time</th>
+                        <th>Comments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in passed_results %}
+                    <tr>
+                        <td>{{ result.test_case_id }}</td>
+                        <td>{{ result.test_case_name }}</td>
+                        <td>{{ result.module }}</td>
+                        <td><span class="status status-pass">{{ result.status.value }}</span></td>
+                        <td>{{ result.execution_time_seconds }}s</td>
+                        <td>{{ result.comments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if failed_results %}
+            <div class="section-header">
+                Failed <span class="badge">{{ failed_results|length }}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Case ID</th>
+                        <th>Test Case Name</th>
+                        <th>Module</th>
+                        <th>Status</th>
+                        <th>Execution Time</th>
+                        <th>Comments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in failed_results %}
+                    <tr>
+                        <td>{{ result.test_case_id }}</td>
+                        <td>{{ result.test_case_name }}</td>
+                        <td>{{ result.module }}</td>
+                        <td><span class="status status-fail">{{ result.status.value }}</span></td>
+                        <td>{{ result.execution_time_seconds }}s</td>
+                        <td>{{ result.comments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if skipped_results %}
+            <div class="section-header">
+                Skipped <span class="badge">{{ skipped_results|length }}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Case ID</th>
+                        <th>Test Case Name</th>
+                        <th>Module</th>
+                        <th>Status</th>
+                        <th>Execution Time</th>
+                        <th>Comments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in skipped_results %}
+                    <tr>
+                        <td>{{ result.test_case_id }}</td>
+                        <td>{{ result.test_case_name }}</td>
+                        <td>{{ result.module }}</td>
+                        <td><span class="status status-skipped">{{ result.status.value }}</span></td>
+                        <td>{{ result.execution_time_seconds }}s</td>
+                        <td>{{ result.comments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if error_results %}
+            <div class="section-header">
+                Error <span class="badge">{{ error_results|length }}</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Case ID</th>
+                        <th>Test Case Name</th>
+                        <th>Module</th>
+                        <th>Status</th>
+                        <th>Execution Time</th>
+                        <th>Comments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in error_results %}
+                    <tr>
+                        <td>{{ result.test_case_id }}</td>
+                        <td>{{ result.test_case_name }}</td>
+                        <td>{{ result.module }}</td>
+                        <td><span class="status status-error">{{ result.status.value }}</span></td>
+                        <td>{{ result.execution_time_seconds }}s</td>
+                        <td>{{ result.comments }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            Generated by API Test Utility - GenAI Powered Test Agent | {{ generation_time }}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+# E-Commerce API Test Pack
+# ========================
+# Sample test pack demonstrating API test cases for an e-commerce platform.
+# Covers Authentication, Catalog, Cart, and Order modules.
+
+name: "E-Commerce API Test Suite"
+description: "Comprehensive API tests for e-commerce platform"
+base_url: "https://api.example.com/v1"
+environment: "QA"
+
+global_headers:
+  Content-Type: "application/json"
+  Accept: "application/json"
+
+variables:
+  admin_email: "admin@example.com"
+  admin_password: "SecurePass123!"
+  test_product_id: "PROD-001"
+
+test_cases:
+  - test_case_id: "TC_001"
+    test_case_name: "User Login with valid credentials"
+    module: "Authentication"
+    description: "Verify that a user can successfully log in with valid credentials"
+    priority: "high"
+    tags: ["auth", "positive", "smoke"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/login"
+        headers:
+          Content-Type: "application/json"
+        body:
+          email: "{{admin_email}}"
+          password: "{{admin_password}}"
+        expected_status: 200
+        expected_response:
+          success: true
+        extract_variables:
+          auth_token: "token"
+          user_id: "user.id"
+        validation_rules:
+          - "response.token != null"
+          - "response.user.email == admin@example.com"
+
+  - test_case_id: "TC_002"
+    test_case_name: "User Login with invalid password"
+    module: "Authentication"
+    description: "Verify that login fails with invalid credentials and returns proper error"
+    priority: "high"
+    tags: ["auth", "negative"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/auth/login"
+        headers:
+          Content-Type: "application/json"
+        body:
+          email: "{{admin_email}}"
+          password: "wrongpassword"
+        expected_status: 401
+        expected_response:
+          success: false
+        validation_rules:
+          - "response.error != null"
+          - "response.message != null"
+
+  - test_case_id: "TC_003"
+    test_case_name: "Search product"
+    module: "Catalog"
+    description: "Verify product search returns relevant results"
+    priority: "medium"
+    tags: ["catalog", "search", "positive"]
+    steps:
+      - order: 1
+        action: "GET"
+        url: "/products/search"
+        headers:
+          Authorization: "Bearer {{auth_token}}"
+        query_params:
+          q: "laptop"
+          page: "1"
+          limit: "10"
+        expected_status: 200
+        validation_rules:
+          - "response.total >= 0"
+          - "response.products != null"
+
+  - test_case_id: "TC_004"
+    test_case_name: "Add product to cart"
+    module: "Cart"
+    description: "Verify adding a product to the shopping cart"
+    priority: "high"
+    tags: ["cart", "positive"]
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/cart/items"
+        headers:
+          Authorization: "Bearer {{auth_token}}"
+          Content-Type: "application/json"
+        body:
+          product_id: "{{test_product_id}}"
+          quantity: 1
+        expected_status: 201
+        expected_response:
+          success: true
+        extract_variables:
+          cart_id: "cart.id"
+        validation_rules:
+          - "response.cart.items != null"
+
+  - test_case_id: "TC_005"
+    test_case_name: "Checkout flow"
+    module: "Order"
+    description: "Verify the complete checkout process from cart to order"
+    priority: "high"
+    tags: ["order", "checkout", "e2e"]
+    preconditions:
+      - "User must be logged in"
+      - "Cart must have at least one item"
+    steps:
+      - order: 1
+        action: "POST"
+        url: "/orders/checkout"
+        headers:
+          Authorization: "Bearer {{auth_token}}"
+          Content-Type: "application/json"
+        body:
+          cart_id: "{{cart_id}}"
+          shipping_address:
+            street: "123 Test St"
+            city: "Test City"
+            state: "TS"
+            zip: "12345"
+          payment_method: "credit_card"
+        expected_status: 201
+        extract_variables:
+          order_id: "order.id"
+        validation_rules:
+          - "response.order.id != null"
+          - "response.order.status == pending"
